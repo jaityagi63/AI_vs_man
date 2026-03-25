@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI BOSS FIGHTER — The Boss That Never Forgets</title>
+  <meta name="description" content="A browser-based fighting game with an AI boss that learns your fighting style and adapts in real-time. Face a nemesis that evolves to counter your every move." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">
+        <span class="logo-ai">AI</span>
+        <span class="logo-boss">BOSS</span>
+        <span class="logo-fighter">FIGHTER</span>
+      </div>
+      <div class="loading-tagline">THE BOSS THAT NEVER FORGETS</div>
+      <div class="loading-bar-container">
+        <div class="loading-bar" id="loading-bar"></div>
+        <div class="loading-bar-glow"></div>
+      </div>
+      <div class="loading-status" id="loading-status">Initializing AI Neural Core...</div>
+    </div>
+    <div class="loading-particles" id="loading-particles"></div>
+  </div>
+
+  <div id="game-container" style="display:none;">
+    <div id="ui-overlay">
+      <!-- Top HUD -->
+      <div id="hud-top">
+        <div id="player-hud">
+          <div class="hud-name">PLAYER</div>
+          <div class="health-bar-wrapper">
+            <div class="health-bar-bg">
+              <div class="health-bar" id="player-health-bar"></div>
+              <div class="health-bar-damage" id="player-damage-bar"></div>
+            </div>
+            <div class="health-text" id="player-health-text">100</div>
+          </div>
+          <div class="stamina-bar-wrapper">
+            <div class="stamina-bar-bg">
+              <div class="stamina-bar" id="player-stamina-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="round-info">
+          <div id="round-timer">99</div>
+          <div id="round-label">ROUND <span id="round-number">1</span></div>
+          <div id="ai-brain-indicator">
+            <div class="brain-icon">🧠</div>
+            <div class="brain-level-text">AI Lvl <span id="ai-level-display">1</span></div>
+            <div class="brain-bar-bg">
+              <div class="brain-bar" id="ai-brain-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="boss-hud">
+          <div class="hud-name boss-name">NEMESIS</div>
+          <div class="health-bar-wrapper boss-wrapper">
+            <div class="health-text" id="boss-health-text">100</div>
+            <div class="health-bar-bg">
+              <div class="health-bar boss-health" id="boss-health-bar"></div>
+              <div class="health-bar-damage" id="boss-damage-bar"></div>
+            </div>
+          </div>
+          <div class="stamina-bar-wrapper">
+            <div class="stamina-bar-bg">
+              <div class="stamina-bar boss-stamina" id="boss-stamina-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combo Display -->
+      <div id="combo-display" class="hidden">
+        <div id="combo-count">0</div>
+        <div id="combo-label">HIT COMBO</div>
+      </div>
+
+      <!-- Damage Numbers Container -->
+      <div id="damage-numbers"></div>
+
+      <!-- AI Learning Notification -->
+      <div id="ai-notification" class="hidden">
+        <div class="ai-notif-icon">🧠</div>
+        <div class="ai-notif-text" id="ai-notif-text">Boss learned your combo!</div>
+      </div>
+
+      <!-- Controls Display -->
+      <div id="controls-hint">
+        <div class="control-group">
+          <span class="key">A</span><span class="key">D</span> Move
+          <span class="key">W</span> Jump
+          <span class="key">S</span> Block
+        </div>
+        <div class="control-group">
+          <span class="key">J</span> Light  <span class="key">K</span> Heavy  <span class="key">L</span> Special
+        </div>
+        <div class="control-group">
+          <span class="key">U</span> Dash  <span class="key">I</span> Counter
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="game-over-screen" class="hidden">
+        <div class="game-over-content">
+          <div id="game-over-title">DEFEATED</div>
+          <div id="game-over-subtitle"></div>
+          <div id="game-over-stats">
+            <div class="stat-row"><span>Combo Best</span><span id="go-combo">0</span></div>
+            <div class="stat-row"><span>Damage Dealt</span><span id="go-damage">0</span></div>
+            <div class="stat-row"><span>AI Level</span><span id="go-ai-level">1</span></div>
+            <div class="stat-row"><span>Boss Has Learned</span><span id="go-patterns">0 patterns</span></div>
+          </div>
+          <div id="ai-learned-report">
+            <div class="report-title">🧠 BOSS INTELLIGENCE REPORT</div>
+            <div id="report-content"></div>
+          </div>
+          <div class="game-over-buttons">
+            <button id="btn-rematch" class="go-btn primary-btn">⚔ REMATCH</button>
+            <button id="btn-menu" class="go-btn secondary-btn">📊 STATS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div id="stats-panel" class="hidden">
+        <div class="stats-content">
+          <h2>🧠 AI BOSS INTELLIGENCE</h2>
+          <div id="stats-body"></div>
+          <button id="btn-close-stats" class="go-btn primary-btn">CONTINUE</button>
+          <button id="btn-reset-boss" class="go-btn danger-btn">🗑 RESET BOSS MEMORY</button>
+        </div>
+      </div>
+
+      <!-- Main Menu -->
+      <div id="main-menu">
+        <div class="menu-content">
+          <div class="menu-logo">
+            <div class="menu-logo-ai">AI</div>
+            <div class="menu-logo-boss">BOSS FIGHTER</div>
+            <div class="menu-logo-tag">THE BOSS THAT NEVER FORGETS</div>
+          </div>
+
+          <div id="boss-memory-preview">
+            <div class="memory-icon">🧠</div>
+            <div id="memory-preview-text">No boss memory found. Start a new game!</div>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-start-game" class="menu-btn primary-btn">
+              <span class="btn-icon">⚔</span>
+              <span class="btn-text">FIGHT</span>
+              <span class="btn-sub">Challenge Your Nemesis</span>
+            </button>
+            <button id="btn-view-stats" class="menu-btn secondary-btn">
+              <span class="btn-icon">📊</span>
+              <span class="btn-text">AI REPORT</span>
+              <span class="btn-sub">View Boss Intelligence</span>
+            </button>
+            <button id="btn-reset-memory" class="menu-btn danger-btn">
+              <span class="btn-icon">🗑</span>
+              <span class="btn-text">RESET</span>
+              <span class="btn-sub">Erase Boss Memory</span>
+            </button>
+          </div>
+
+          <div class="menu-footer">
+            <div class="version-tag">v1.0 — PHASE I</div>
+            <div class="ai-status">Neural Core: <span id="neural-status" class="status-active">ACTIVE</span></div>
+          </div>
+        </div>
+        <canvas id="menu-bg-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Phaser Game Canvas -->
+    <div id="phaser-container"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+  <script src="js/ai/BossAI.js"></script>
+  <script src="js/ai/PatternMemory.js"></script>
+  <script src="js/systems/CombatSystem.js"></script>
+  <script src="js/systems/SaveSystem.js"></script>
+  <script src="js/scenes/BootScene.js"></script>
+  <script src="js/scenes/GameScene.js"></script>
+  <script src="js/scenes/UIScene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
